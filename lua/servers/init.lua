@@ -19,14 +19,22 @@ vim.lsp.config("lua_ls", {
 	},
 })
 
+-- Lua
 local luacheck = require("efmls-configs.linters.luacheck")
 local stylua = require("efmls-configs.formatters.stylua")
+-- C++
+local clang_tidy = require("efmls-configs.linters.clang_tidy")
+local clang_format = require("efmls-configs.formatters.clang_format")
+-- Rust
+local rustfmt = require("efmls-configs.formatters.rustfmt")
 
 vim.lsp.config("efm", {
 	on_attach = on_attach,
 	capabilites = capabilites,
 	filetypes = {
 		"lua",
+		"cpp",
+		"rust",
 	},
 	init_options = {
 		documentFormatting = true,
@@ -39,9 +47,28 @@ vim.lsp.config("efm", {
 	settings = {
 		languages = {
 			lua = { luacheck, stylua },
+			cpp = { clang_tidy, clang_format },
+			rust = { rustfmt },
 		},
 	},
 })
 
+vim.lsp.config("clangd", {
+	on_attach = on_attach,
+	capabilites = capabilites,
+	cmd = {
+		"clangd",
+		"--offset-encoding=utf-16",
+	},
+	filetypes = { "c", "cpp" },
+})
+
+vim.lsp.config("rust-analyzer", {
+	on_attach = on_attach,
+	capabilites = capabilites,
+})
+
+vim.lsp.enable("clangd")
 vim.lsp.enable("efm")
 vim.lsp.enable("lua_ls")
+vim.lsp.enable("rust-analyzer")
